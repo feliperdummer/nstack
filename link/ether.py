@@ -10,6 +10,14 @@ MAX_FRAME_SIZE = 1518
 MIN_DATA_SIZE = 46
 MAX_DATA_SIZE = 1500
 
+# tem uma coisa que talvez eu vou ter que cuidar no futuro:
+# eu ainda nao sei se o SO tira o FCS na hora que recebe
+# um frame Ethernet. Dito isso, eu nao cuido disso nos
+# metodos unpack atuais. Talvez eu vá ter que tirá-los
+# também. Seria fácil, é só olhar a partir do fim da
+# sequencia de bytes e contar 4 bytes. Assim, eu apenas
+# descarto essa parte do frame
+
 class Ethernet:
     """
     Implementação do Protocolo Ethernet
@@ -190,6 +198,82 @@ class Ethernet:
         """
 
         return cls(d_addr, s_addr, length_type, data=data).pack()
+
+    @classmethod
+    def unpack(cls, data: bytes, *, mac_type='b'):
+        """
+        Desempacota dados binários para uma tupla contendo
+        os 'protected fields' do pacote ethernet e o restan-
+        te dos bytes que sobram dos dados recebidos
+
+        Parameters
+        ----------
+        data : bytes
+            Dados binários brutos que serão convertidos.
+        mac_type : str, optional
+            Opcão que permite escolher o formato do MAC
+            que voltará na tupla. Caso seja 'b', padrão,
+            voltará como um objeto do tipo bytes. Caso
+            seja 's', string, voltará como uma string sem
+            ':'. Por último, caso seja 'i', inteiro, volta-
+            rá como um valor inteiro
+
+        Raises
+        ------
+        ValueError
+            caso os dados binários não tenham tamanho mínimo
+            de 14 bytes (d_addr+s_addr+type_length)
+
+        Returns
+        -------
+         : tuple
+            Tupla contendo os campos D_ADDR, S_ADDR e TYPE/LENGTH
+            do frame ethernet, mais os dados binários que repre-
+            sentam o payload do frame ethernet.
+        """
+
+        if len(data) < 14:
+            raise ValueError('tamanho minimo data -> 14B')
+
+        ether_header = struct.unpack('!6s6sH', data[:14])
+
+        d_addr, s_addr, length_type = ether_header
+
+        match mac_type:
+            case 's':
+                d_addr = Ethernet._check_mac_bytes(d_addr)
+                s_addr = Ethernet._check_mac_bytes(s_addr)
+            case 'i':
+                d_addr = int.from_bytes(d_addr)
+                s_addr = int.from_bytes(s_addr)
+
+        return (d_addr, s_addr, length_type, data[14:])
+
+    @classmethod
+    def unpack_to_ether(cls, data: bytes):
+        """
+        Desempacota dados binários brutos para um
+        objeto do tipo Ethernet.
+
+        Parameters
+        ----------
+        data : bytes
+            Dados binários brutos que serão convertidos.
+
+        Returns
+        -------
+         : Ethernet
+            Objeto do tipo Ethernet que contém os atributos
+            d_addr, s_addr e type_length preenchidos com os
+            dados extraídos da sequência de bytes recebida
+            como argumento. Além disso, os dados restantes
+            que seriam o payload do frame ethernet são ar-
+            mazenados no atributo data do objeto.
+        """
+
+        d_addr, s_addr, type_length, rest = Ethernet.unpack(data)
+
+        return cls(d_addr, s_addr, type_length, data=rest)
 
     @staticmethod
     def _check_mac_str(mac_str: str):
