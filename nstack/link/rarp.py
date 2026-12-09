@@ -21,7 +21,6 @@ class Rarp(arp.Arp):
         contendo os valores extraídos dos campos do pacote.
     """
 
-
     @classmethod
     def unpack_to_rarp(cls, data: bytes):
         return super().unpack_to_arp(data)
