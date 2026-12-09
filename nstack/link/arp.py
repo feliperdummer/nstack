@@ -121,7 +121,7 @@ class Arp:
         return self._h_type
 
     @h_type.setter
-    def h_type(self, h_type):
+    def h_type(self, h_type: int):
         if h_type < 0:
             raise ValueError('Hardware Type deve ser > 0')
 
@@ -137,7 +137,7 @@ class Arp:
         return self._p_type
 
     @p_type.setter
-    def p_type(self, p_type):
+    def p_type(self, p_type: int):
         if p_type < 0:
             raise ValueError('Protocol Type deve ser > 0')
 
@@ -153,7 +153,7 @@ class Arp:
         return self._h_length
 
     @h_length.setter
-    def h_length(self, h_length):
+    def h_length(self, h_length: int):
         if h_length < 0:
             raise ValueError('Hardware Length deve ser >= 0')
 
@@ -168,7 +168,7 @@ class Arp:
         return self._p_length
 
     @p_length.setter
-    def p_length(self, p_length):
+    def p_length(self, p_length: int):
         if p_length < 0:
             raise ValueError('Protocol Length deve ser >= 0')
 
@@ -180,13 +180,15 @@ class Arp:
 
         1 : ARP request
         2 : ARP reply
+        3 : RARP request
+        4 : RARP reply
         """
         return self._operation
 
     @operation.setter
-    def operation(self, operation):
-        if operation < 0:
-            raise ValueError('Operação deve ser 1 ou 2')
+    def operation(self, operation: int):
+        if not (1 <= operation <= 4):
+            raise ValueError('Operação deve ser 1 ou 2 (ARP); 3 ou 4 (RARP)')
 
         self._operation = operation
 
@@ -199,7 +201,7 @@ class Arp:
         return self._s_haddr
 
     @s_haddr.setter
-    def s_haddr(self, s_haddr):
+    def s_haddr(self, s_haddr: str | int | bytes):
         s_haddr = utils.check_mac(s_haddr)
 
         if not s_haddr:
@@ -216,7 +218,7 @@ class Arp:
         return self._s_paddr
 
     @s_paddr.setter
-    def s_paddr(self, s_paddr):
+    def s_paddr(self, s_paddr: str):
         s_paddr = utils.check_ip(s_paddr)
 
         if not s_paddr:
@@ -233,7 +235,7 @@ class Arp:
         return self._t_haddr
 
     @t_haddr.setter
-    def t_haddr(self, t_haddr):
+    def t_haddr(self, t_haddr: str | int | bytes):
         t_haddr = utils.check_mac(t_haddr)
 
         if not t_haddr:
@@ -250,7 +252,7 @@ class Arp:
         return self._t_paddr
 
     @t_paddr.setter
-    def t_paddr(self, t_paddr):
+    def t_paddr(self, t_paddr: str):
         t_paddr = utils.check_ip(t_paddr)
 
         if not t_paddr:
